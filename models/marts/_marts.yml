@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: dim_customers
-    description: "Customer records enriched with order history and a reproducible activity flag. Source customer rows are retained, including duplicate customer IDs; order metrics are aggregated from distinct order records by customer ID."
+    description: "Customer dimension with one row per customer, enriched with order history and a reproducible activity flag. Strictly identical customer rows are deduplicated, just as exact duplicate order rows are removed before order metrics are calculated. Customers with distinct IDs remain separate even when they share an email address."
     config:
       materialized: table
     meta:
@@ -11,7 +11,7 @@ models:
       tier: 2
     columns:
       - name: customer_id
-        description: "Integer customer identifier from the customer source; duplicate IDs are retained because customer records are not deduplicated."
+        description: "Unique, non-null integer customer identifier from the customer source; strictly identical customer rows are deduplicated before loading."
         data_tests:
           - unique
           - not_null
