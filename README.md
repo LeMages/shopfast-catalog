@@ -22,7 +22,7 @@ _To be completed._
 
 | Member | Role |
 |---|---|
-| Loïc Cupif | Owner & Lead |
+| Loïc | Owner & Lead |
 | Aurélien | Steward |
 | Robin | Custodian |
 | Benjamin | Quality & Privacy |
