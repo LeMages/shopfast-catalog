@@ -7,7 +7,8 @@ select
     coalesce(
         try_cast(birth_date as date),
         try_strptime(birth_date, '%m-%d-%Y'),
-        try_strptime(birth_date, '%d-%m-%Y')
+        try_strptime(birth_date, '%d-%m-%Y'),
+        try_strptime(birth_date, '%d/%m/%Y')
     ) as birth_date,
     cast(address as varchar) as address,
     cast(city as varchar) as city,
@@ -27,7 +28,8 @@ select
     coalesce(
         try_cast(signup_date as date),
         try_strptime(signup_date, '%m-%d-%Y'),
-        try_strptime(signup_date, '%d-%m-%Y')
+        try_strptime(signup_date, '%d-%m-%Y'),
+        try_strptime(signup_date, '%d/%m/%Y')
     ) as signup_date,
     cast(marketing_consent as boolean) as marketing_consent,
     cast(loyalty_tier as varchar) as loyalty_tier
