@@ -49,15 +49,15 @@ models:
       - name: signup_date
         description: "Customer signup date parsed to DATE from supported source formats; malformed or unsupported values become NULL."
       - name: marketing_consent
-        description: "Customer's marketing consent flag parsed from source true/false text into a boolean."
+        description: "{{ doc('marketing_consent') }}"
       - name: loyalty_tier
-        description: "Customer's loyalty tier copied from the source; casing, whitespace, and spelling inconsistencies are retained."
+        description: "{{ doc('loyalty_tier') }}"
       - name: order_count
         description: "Count of distinct staged order records for this customer ID, including all order statuses; duplicate source rows are collapsed before counting."
       - name: last_order_date
         description: "Latest non-NULL order date for this customer ID across all order statuses; NULL when no dated order exists."
       - name: is_active_customer
-        description: "Boolean flag that is true when the customer has at least one non-cancelled order dated within the 365 days before the fixed as_of_date of 2026-12-01."
+        description: "{{ doc('active_customer') }}"
 
   - name: dim_products
     description: "Product dimension with one row per product from the cleaned product catalog."
@@ -93,19 +93,19 @@ models:
       tier: 1
     columns:
       - name: order_id
-        description: "Integer source order identifier; exact duplicate source rows are collapsed before line items are joined."
+        description: "{{ doc('order') }} Exact duplicate source rows are collapsed before line items are joined."
       - name: customer_id
         description: "Identifier of the customer who placed the order; source references to missing customers are retained."
       - name: order_date
         description: "Calendar date of the order; missing and future source dates are retained."
       - name: status
-        description: "Normalized lifecycle status: pending, shipped, delivered, cancelled, or returned; source casing and whitespace are cleaned and canceled is mapped to cancelled."
+        description: "{{ doc('order_status') }}"
       - name: channel
         description: "Sales channel recorded for the order, such as web, mobile_app, or marketplace."
       - name: shipping_country
         description: "Destination country code for the order, trimmed and uppercased in staging."
       - name: total_amount_eur
-        description: "Source-reported order total in euros, cast to decimal(10,2); zero and negative values are retained and are not recalculated from line items."
+        description: "{{ doc('average_order_value') }} Source-reported order total in euros, cast to decimal(10,2); zero and negative values are retained and are not recalculated from line items."
       - name: item_count
         description: "Number of staged line-item rows joined to the order; zero when no line items match."
       - name: total_quantity
@@ -161,11 +161,11 @@ models:
       - name: channel
         description: "Sales channel associated with the payments; revenue is grouped by this channel."
       - name: gross_revenue
-        description: "Sum of all original payment amounts in euros, including payments whose status is refunded."
+        description: "{{ doc('gross_revenue') }}"
       - name: refunds
-        description: "Sum of original payment amounts in euros for payments whose status is refunded; the source has no separate refund transaction."
+        description: "{{ doc('refund') }}"
       - name: net_revenue
-        description: "Gross revenue minus refunded payment amounts in euros; this equals the sum of payments whose status is captured."
+        description: "{{ doc('net_revenue') }}"
 
   - name: fct_support_tickets
     description: "Support ticket fact table with one row per source ticket. Text fields are copied without masking, so personal data in free text remains present."
@@ -177,7 +177,7 @@ models:
       tier: 2
     columns:
       - name: ticket_id
-        description: "Integer identifier for one customer support ticket."
+        description: "{{ doc('support_ticket') }}"
       - name: customer_id
         description: "Identifier of the customer associated with the ticket; source values are retained."
       - name: created_at
