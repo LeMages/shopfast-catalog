@@ -1,6 +1,6 @@
-# Zizofa
+# Zifazo
 
-Zizofa is our catalog-as-code built on the ShopFast data: every table, column, owner and business term lives in Git (dbt + DuckDB), and the CI rejects any model that has no owner or description.
+Zifazo is our catalog-as-code built on the ShopFast data: every table, column, owner and business term lives in Git (dbt + DuckDB), and the CI rejects any model that has no owner or description.
 
 ## Quickstart
 
