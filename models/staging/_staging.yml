@@ -28,6 +28,10 @@ models:
                 severity: warn
       - name: order_date
         description: "Calendar order date cast to DATE; blank source values remain NULL and future dates are not filtered or repaired."
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
       - name: status
         description: "Order status trimmed and lowercased, with canceled mapped to cancelled; observed results are pending, shipped, delivered, cancelled, and returned."
         data_tests:
