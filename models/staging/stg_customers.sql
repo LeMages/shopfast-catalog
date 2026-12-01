@@ -4,12 +4,12 @@ select
     cast(last_name as varchar) as last_name,
     cast(email as varchar) as email,
     cast(phone as varchar) as phone,
-    coalesce(
+    cast(coalesce(
         try_cast(birth_date as date),
         try_strptime(birth_date, '%m-%d-%Y'),
         try_strptime(birth_date, '%d-%m-%Y'),
         try_strptime(birth_date, '%d/%m/%Y')
-    ) as birth_date,
+    ) as date) as birth_date,
     cast(address as varchar) as address,
     cast(city as varchar) as city,
     cast(postal_code as varchar) as postal_code,
@@ -25,12 +25,12 @@ select
         when trim(country) = '' or country is null then null
         else upper(trim(country))
     end as country,
-    coalesce(
+    cast(coalesce(
         try_cast(signup_date as date),
         try_strptime(signup_date, '%m-%d-%Y'),
         try_strptime(signup_date, '%d-%m-%Y'),
         try_strptime(signup_date, '%d/%m/%Y')
-    ) as signup_date,
+    ) as date) as signup_date,
     cast(marketing_consent as boolean) as marketing_consent,
     cast(loyalty_tier as varchar) as loyalty_tier
 from {{ ref('customers') }}
