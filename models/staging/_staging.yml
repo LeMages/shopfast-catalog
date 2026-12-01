@@ -12,6 +12,11 @@ models:
     columns:
       - name: order_id
         description: "Order identifier from the orders seed, cast to INTEGER without other transformation; 7 source values repeat and are retained, so it is not unique."
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null
       - name: customer_id
         description: "Identifier of the ordering customer, cast to INTEGER; references to customers absent from the source are retained."
       - name: order_date
@@ -36,6 +41,9 @@ models:
     columns:
       - name: order_item_id
         description: "Order line item identifier from the source, cast to INTEGER."
+        data_tests:
+          - unique
+          - not_null
       - name: order_id
         description: "Identifier of the order containing the line item, cast to INTEGER without other transformation."
       - name: product_id
@@ -56,6 +64,9 @@ models:
     columns:
       - name: payment_id
         description: "Payment identifier from the payments seed, cast to INTEGER."
+        data_tests:
+          - unique
+          - not_null
       - name: order_id
         description: "Identifier of the paid order, cast to INTEGER without other transformation."
       - name: payment_date
@@ -84,6 +95,9 @@ models:
     columns:
       - name: product_id
         description: "Product identifier from the products seed, cast to INTEGER."
+        data_tests:
+          - unique
+          - not_null
       - name: sku
         description: "Stock keeping unit cast to VARCHAR without correction; the inconsistent SKU for product_id 501 is retained."
       - name: product_name
@@ -108,6 +122,11 @@ models:
     columns:
       - name: customer_id
         description: "Customer identifier from the customers seed, cast to INTEGER; duplicate values are retained."
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null
       - name: first_name
         description: "Customer's given name cast to VARCHAR without normalization."
         tags: ['pii']
@@ -160,6 +179,9 @@ models:
     columns:
       - name: ticket_id
         description: "Support ticket identifier from the support_tickets seed, cast to INTEGER."
+        data_tests:
+          - unique
+          - not_null
       - name: customer_id
         description: "Identifier of the customer associated with the ticket, cast to INTEGER without other transformation."
       - name: created_at
@@ -188,6 +210,9 @@ models:
     columns:
       - name: customer_id
         description: "Identifier of the targeted customer, cast to INTEGER without other transformation."
+        data_tests:
+          - unique
+          - not_null
       - name: email
         description: "Email address used for campaign targeting, cast to VARCHAR without normalization."
         tags: ['pii']
