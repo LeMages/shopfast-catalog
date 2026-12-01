@@ -1,0 +1,110 @@
+version: 2
+
+seeds:
+  - name: customers
+    config:
+      column_types:
+        customer_id: integer
+        first_name: varchar
+        last_name: varchar
+        email: varchar
+        phone: varchar
+        birth_date: varchar
+        address: varchar
+        city: varchar
+        postal_code: varchar
+        country: varchar
+        signup_date: varchar
+        marketing_consent: varchar
+        loyalty_tier: varchar
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: customer
+      tier: 2
+
+  - name: orders
+    config:
+      column_types:
+        order_id: integer
+        customer_id: integer
+        order_date: date
+        status: varchar
+        channel: varchar
+        shipping_country: varchar
+        total_amount_eur: decimal(10,2)
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: sales
+      tier: 1
+
+  - name: order_items
+    config:
+      column_types:
+        order_item_id: integer
+        order_id: integer
+        product_id: integer
+        quantity: integer
+        unit_price_eur: decimal(10,2)
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: sales
+      tier: 2
+
+  - name: payments
+    config:
+      column_types:
+        payment_id: integer
+        order_id: integer
+        payment_date: date
+        method: varchar
+        amount: decimal(10,2)
+        currency: varchar
+        card_last4: varchar
+        status: varchar
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: finance
+      tier: 1
+
+  - name: products
+    config:
+      column_types:
+        product_id: integer
+        sku: varchar
+        product_name: varchar
+        category: varchar
+        unit_price_eur: decimal(10,2)
+        supplier: varchar
+        is_active: varchar
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: product
+      tier: 3
+
+  - name: support_tickets
+    config:
+      column_types:
+        ticket_id: integer
+        customer_id: integer
+        created_at: timestamp
+        channel: varchar
+        subject: varchar
+        message: varchar
+        agent_notes: varchar
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: support
+      tier: 2
+
+  - name: marketing_campaign_export
+    config:
+      column_types:
+        customer_id: integer
+        email: varchar
+        first_name: varchar
+        loyalty_tier: varchar
+        campaign: varchar
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: marketing
+      tier: 3

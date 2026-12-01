@@ -1,0 +1,28 @@
+name: zifazo
+version: 1.0.0
+config-version: 2
+
+profile: zifazo
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+docs-paths: ["models/docs"]
+
+clean-targets:
+  - target
+  - dbt_packages
+
+seeds:
+  zifazo:
+    +quote_columns: false
+
+models:
+  zifazo:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
