@@ -41,3 +41,72 @@ models:
       - name: unit_price_eur
       - name: supplier
       - name: is_active
+
+  - name: fct_orders
+    config:
+      materialized: table
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: sales
+      tier: 1
+    columns:
+      - name: order_id
+      - name: customer_id
+      - name: order_date
+      - name: status
+      - name: channel
+      - name: shipping_country
+      - name: total_amount_eur
+      - name: item_count
+      - name: total_quantity
+      - name: items_amount_eur
+
+  - name: fct_payments
+    config:
+      materialized: table
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: finance
+      tier: 1
+    columns:
+      - name: payment_id
+      - name: order_id
+      - name: customer_id
+      - name: payment_date
+      - name: method
+      - name: amount_eur
+      - name: currency
+      - name: card_last4
+      - name: status
+      - name: channel
+      - name: order_status
+
+  - name: fct_revenue
+    config:
+      materialized: table
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: finance
+      tier: 1
+    columns:
+      - name: payment_date
+      - name: channel
+      - name: gross_revenue
+      - name: refunds
+      - name: net_revenue
+
+  - name: fct_support_tickets
+    config:
+      materialized: table
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: support
+      tier: 2
+    columns:
+      - name: ticket_id
+      - name: customer_id
+      - name: created_at
+      - name: channel
+      - name: subject
+      - name: message
+      - name: agent_notes
