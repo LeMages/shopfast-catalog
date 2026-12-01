@@ -108,20 +108,36 @@ models:
         description: "Customer identifier from the customers seed, cast to INTEGER; duplicate values are retained."
       - name: first_name
         description: "Customer's given name cast to VARCHAR without normalization."
+        tags: ['pii']
+        meta: { pii_category: name }
       - name: last_name
         description: "Customer's family name cast to VARCHAR without normalization."
+        tags: ['pii']
+        meta: { pii_category: name }
       - name: email
         description: "Customer email address cast to VARCHAR without normalization; duplicate values are retained."
+        tags: ['pii']
+        meta: { pii_category: email }
       - name: phone
         description: "Customer phone number cast to VARCHAR, preserving its source format without normalization."
+        tags: ['pii']
+        meta: { pii_category: phone }
       - name: birth_date
         description: "Customer birth date parsed by trying native casting, then MM-DD-YYYY, DD-MM-YYYY, and DD/MM/YYYY formats in that order; the result is TIMESTAMP, so date-only values resolve at midnight, and NULL remains if all attempts fail."
+        tags: ['pii']
+        meta: { pii_category: birth_date }
       - name: address
         description: "Customer street address cast to VARCHAR without normalization."
+        tags: ['pii']
+        meta: { pii_category: address }
       - name: city
         description: "Customer city cast to VARCHAR without normalization."
+        tags: ['pii']
+        meta: { pii_category: address }
       - name: postal_code
         description: "Customer postal code cast to VARCHAR without normalization, preserving leading zeros."
+        tags: ['pii']
+        meta: { pii_category: address }
       - name: country
         description: "Customer country trimmed and mapped from recognized codes and English or French names to FR, DE, BE, or ES; blanks become NULL and other nonblank values are trimmed and uppercased without mapping."
       - name: signup_date
