@@ -1,4 +1,9 @@
-with orders as (
+with customers as (
+    select distinct *
+    from {{ ref('stg_customers') }}
+),
+
+orders as (
     select distinct *
     from {{ ref('stg_orders') }}
 ),
@@ -39,6 +44,6 @@ select
     coalesce(o.order_count, 0) as order_count,
     o.last_order_date,
     coalesce(o.has_active_order = 1, false) as is_active_customer
-from {{ ref('stg_customers') }} as c
+from customers as c
 left join order_stats as o
     on c.customer_id = o.customer_id
