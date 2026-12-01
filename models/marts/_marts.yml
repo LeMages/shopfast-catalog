@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: dim_customers
+    config:
+      materialized: table
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: customer
+      tier: 2
+    columns:
+      - name: customer_id
+      - name: first_name
+      - name: last_name
+      - name: email
+      - name: phone
+      - name: birth_date
+      - name: address
+      - name: city
+      - name: postal_code
+      - name: country
+      - name: signup_date
+      - name: marketing_consent
+      - name: loyalty_tier
+      - name: order_count
+      - name: last_order_date
+      - name: is_active_customer
+
+  - name: dim_products
+    config:
+      materialized: table
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: product
+      tier: 3
+    columns:
+      - name: product_id
+      - name: sku
+      - name: product_name
+      - name: category
+      - name: unit_price_eur
+      - name: supplier
+      - name: is_active
