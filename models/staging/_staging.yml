@@ -30,6 +30,10 @@ models:
         description: "Calendar order date cast to DATE; blank source values remain NULL and future dates are not filtered or repaired."
       - name: status
         description: "Order status trimmed and lowercased, with canceled mapped to cancelled; observed results are pending, shipped, delivered, cancelled, and returned."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['pending', 'shipped', 'delivered', 'cancelled', 'returned']
       - name: channel
         description: "Sales channel from the source, cast to VARCHAR without other transformation."
       - name: shipping_country
@@ -107,6 +111,10 @@ models:
         meta: { pii_category: financial }
       - name: status
         description: "Payment status trimmed and lowercased; captured or refunded, where refunded is the updated state of the original payment."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['captured', 'refunded']
 
   - name: stg_products
     description: "Cleaned product catalog at one row per source product. Trims and lowercases category and converts Y/N activity flags to BOOLEAN; blank and negative prices and the inconsistent SKU are not repaired."
