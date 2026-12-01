@@ -1,0 +1,38 @@
+version: 2
+
+exposures:
+  - name: zifazo_sales_overview
+    label: Zifazo Sales Overview
+    type: dashboard
+    maturity: medium
+    url: https://dashboards.zifazo.example/zifazo_sales_overview
+    description: "Executive dashboard for daily revenue and order performance."
+    owner:
+      name: Loïc
+    depends_on:
+      - ref('fct_revenue')
+      - ref('fct_orders')
+
+  - name: zifazo_customer_loyalty
+    label: "Zifazo Customer & Loyalty"
+    type: dashboard
+    maturity: medium
+    url: https://dashboards.zifazo.example/zifazo_customer_loyalty
+    description: "Dashboard for customer profiles, loyalty tiers, and order activity."
+    owner:
+      name: Loïc
+    depends_on:
+      - ref('dim_customers')
+      - ref('fct_orders')
+
+  - name: zifazo_support_performance
+    label: Zifazo Support Performance
+    type: dashboard
+    maturity: medium
+    url: https://dashboards.zifazo.example/zifazo_support_performance
+    description: "Dashboard for support ticket activity and associated customer context."
+    owner:
+      name: Loïc
+    depends_on:
+      - ref('fct_support_tickets')
+      - ref('dim_customers')
