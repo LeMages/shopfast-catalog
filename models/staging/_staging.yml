@@ -19,6 +19,13 @@ models:
           - not_null
       - name: customer_id
         description: "Identifier of the ordering customer, cast to INTEGER; references to customers absent from the source are retained."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+              config:
+                severity: warn
       - name: order_date
         description: "Calendar order date cast to DATE; blank source values remain NULL and future dates are not filtered or repaired."
       - name: status
@@ -46,8 +53,20 @@ models:
           - not_null
       - name: order_id
         description: "Identifier of the order containing the line item, cast to INTEGER without other transformation."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
       - name: product_id
         description: "Identifier of the ordered product, cast to INTEGER; references to products absent from the source are retained."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+              config:
+                severity: warn
       - name: quantity
         description: "Number of product units ordered, cast to INTEGER without changing the source item count; 2 source values are zero and 6 are negative, all retained."
       - name: unit_price_eur
@@ -69,6 +88,11 @@ models:
           - not_null
       - name: order_id
         description: "Identifier of the paid order, cast to INTEGER without other transformation."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
       - name: payment_date
         description: "Calendar payment date from the source, cast to DATE."
       - name: method
