@@ -63,3 +63,55 @@ models:
       - name: unit_price_eur
       - name: supplier
       - name: is_active
+
+  - name: stg_customers
+    config:
+      materialized: view
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: customer
+      tier: 2
+    columns:
+      - name: customer_id
+      - name: first_name
+      - name: last_name
+      - name: email
+      - name: phone
+      - name: birth_date
+      - name: address
+      - name: city
+      - name: postal_code
+      - name: country
+      - name: signup_date
+      - name: marketing_consent
+      - name: loyalty_tier
+
+  - name: stg_support_tickets
+    config:
+      materialized: view
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: support
+      tier: 2
+    columns:
+      - name: ticket_id
+      - name: customer_id
+      - name: created_at
+      - name: channel
+      - name: subject
+      - name: message
+      - name: agent_notes
+
+  - name: stg_marketing_campaign_export
+    config:
+      materialized: view
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: marketing
+      tier: 3
+    columns:
+      - name: customer_id
+      - name: email
+      - name: first_name
+      - name: loyalty_tier
+      - name: campaign
