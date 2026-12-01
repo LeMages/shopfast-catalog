@@ -42,3 +42,25 @@ Tier per model:
 | `stg_products` | product | 3 |
 | `stg_marketing_campaign_export` | marketing | 3 |
 | `dim_products` | product | 3 |
+
+## Ownership and roles
+
+### Owner
+
+Loïc (@LeMages), Owner & Lead, is the owner of all 6 domains. `meta.owner` is therefore the same on every seed and every model: `"Loïc (@LeMages)"`.
+
+As the owner, Loïc:
+
+- validates every business definition (for example net revenue or active customer) before it goes into the glossary;
+- approves every pull request to `main` (enforced by `CODEOWNERS`);
+- is the contact for any question about a dataset, a column or a number on a dashboard.
+
+### Other roles
+
+The three other roles do not own data. They act on the catalog through the RACI (see `docs/raci.md`).
+
+| Role | Person | Responsibilities |
+|---|---|---|
+| Steward | Aurélien | Writes and maintains descriptions for every seed, model and column, the glossary (doc blocks) and the exposures. Makes sure a business term can be found in the docs. |
+| Custodian | Robin | Builds and runs the pipeline: dbt project, seeds, staging and marts, and the CI that runs `dbt build` and publishes the docs. |
+| Quality & Privacy | Benjamin | Tags personal data (`pii` tag and `meta.pii_category`), writes the data tests, and maintains `scripts/check_catalog.py`, which fails the CI when a model has no owner, no description or an untagged PII column. |
