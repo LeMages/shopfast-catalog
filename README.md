@@ -16,6 +16,10 @@ dbt docs generate --profiles-dir .
 dbt docs serve --profiles-dir .
 ```
 
+On every push to `dev`/`main` (and every PR to `main`), GitHub Actions runs the same seed/build/docs steps and uploads `target/index.html`, `manifest.json` and `catalog.json` as the `dbt-docs` artifact.
+
+To publish the docs site on GitHub Pages (deploys from `main` only): repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
 ## How to find a term
 
 _To be completed._
