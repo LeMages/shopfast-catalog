@@ -68,6 +68,8 @@ models:
         description: "ISO 4217 payment currency code, cast to VARCHAR without other transformation; all source rows use EUR."
       - name: card_last4
         description: "Source-provided last four card digits, cast to VARCHAR without filling or otherwise changing blank values."
+        tags: ['pii']
+        meta: { pii_category: financial }
       - name: status
         description: "Payment status trimmed and lowercased; captured or refunded, where refunded is the updated state of the original payment."
 
@@ -168,8 +170,12 @@ models:
         description: "Source-provided ticket subject cast to VARCHAR without text cleaning."
       - name: message
         description: "Customer support request cast to VARCHAR without masking; free text can contain email addresses, phone numbers, IBANs, card numbers, or birth dates."
+        tags: ['pii']
+        meta: { pii_category: free_text }
       - name: agent_notes
         description: "Support agent's internal notes cast to VARCHAR without masking; personal data present in the source remains."
+        tags: ['pii']
+        meta: { pii_category: free_text }
 
   - name: stg_marketing_campaign_export
     description: "Type-cast marketing campaign export at one row per targeted source customer record. No text normalization or deduplication is applied."
@@ -184,8 +190,12 @@ models:
         description: "Identifier of the targeted customer, cast to INTEGER without other transformation."
       - name: email
         description: "Email address used for campaign targeting, cast to VARCHAR without normalization."
+        tags: ['pii']
+        meta: { pii_category: email }
       - name: first_name
         description: "Targeted customer's given name, cast to VARCHAR without normalization."
+        tags: ['pii']
+        meta: { pii_category: name }
       - name: loyalty_tier
         description: "Targeted customer's loyalty tier, cast to VARCHAR without normalization."
       - name: campaign

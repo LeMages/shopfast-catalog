@@ -153,6 +153,8 @@ seeds:
         description: "ISO 4217 currency code for the payment amount; all source rows use EUR."
       - name: card_last4
         description: "Source-provided last four digits of the payment card, stored as text when present; some values are blank."
+        tags: ['pii']
+        meta: { pii_category: financial }
       - name: status
         description: "Payment state as lowercase source text, captured or refunded; refunded denotes the original payment after reimbursement."
 
@@ -215,8 +217,12 @@ seeds:
         description: "Short source-provided subject summarizing the support request."
       - name: message
         description: "Customer support request as free text; it can contain email addresses, phone numbers, IBANs, card numbers, or birth dates."
+        tags: ['pii']
+        meta: { pii_category: free_text }
       - name: agent_notes
         description: "Support agent's internal notes as free text; they can contain the same kinds of personal data as the customer message."
+        tags: ['pii']
+        meta: { pii_category: free_text }
 
   - name: marketing_campaign_export
     description: "Raw marketing campaign export from the marketing_campaign_export CSV, one row per customer targeted by the campaign."
@@ -236,8 +242,12 @@ seeds:
         description: "Integer identifier of the customer targeted by the campaign."
       - name: email
         description: "Email address used to target the customer, stored as source text."
+        tags: ['pii']
+        meta: { pii_category: email }
       - name: first_name
         description: "Targeted customer's given name as source free text."
+        tags: ['pii']
+        meta: { pii_category: name }
       - name: loyalty_tier
         description: "Targeted customer's loyalty tier as lowercase source text: bronze, silver, gold, or platinum."
       - name: campaign
