@@ -1,0 +1,117 @@
+version: 2
+
+models:
+  - name: stg_orders
+    config:
+      materialized: view
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: sales
+      tier: 1
+    columns:
+      - name: order_id
+      - name: customer_id
+      - name: order_date
+      - name: status
+      - name: channel
+      - name: shipping_country
+      - name: total_amount_eur
+
+  - name: stg_order_items
+    config:
+      materialized: view
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: sales
+      tier: 2
+    columns:
+      - name: order_item_id
+      - name: order_id
+      - name: product_id
+      - name: quantity
+      - name: unit_price_eur
+
+  - name: stg_payments
+    config:
+      materialized: view
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: finance
+      tier: 1
+    columns:
+      - name: payment_id
+      - name: order_id
+      - name: payment_date
+      - name: method
+      - name: amount_eur
+      - name: currency
+      - name: card_last4
+      - name: status
+
+  - name: stg_products
+    config:
+      materialized: view
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: product
+      tier: 3
+    columns:
+      - name: product_id
+      - name: sku
+      - name: product_name
+      - name: category
+      - name: unit_price_eur
+      - name: supplier
+      - name: is_active
+
+  - name: stg_customers
+    config:
+      materialized: view
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: customer
+      tier: 2
+    columns:
+      - name: customer_id
+      - name: first_name
+      - name: last_name
+      - name: email
+      - name: phone
+      - name: birth_date
+      - name: address
+      - name: city
+      - name: postal_code
+      - name: country
+      - name: signup_date
+      - name: marketing_consent
+      - name: loyalty_tier
+
+  - name: stg_support_tickets
+    config:
+      materialized: view
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: support
+      tier: 2
+    columns:
+      - name: ticket_id
+      - name: customer_id
+      - name: created_at
+      - name: channel
+      - name: subject
+      - name: message
+      - name: agent_notes
+
+  - name: stg_marketing_campaign_export
+    config:
+      materialized: view
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: marketing
+      tier: 3
+    columns:
+      - name: customer_id
+      - name: email
+      - name: first_name
+      - name: loyalty_tier
+      - name: campaign
