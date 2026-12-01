@@ -18,6 +18,10 @@ uv run dbt docs serve      # opens the catalog in the browser
 - dbt reads the `profiles.yml` at the repo root, so `--profiles-dir` is not needed.
 - Dependencies are declared in `pyproject.toml` and locked in `uv.lock`. To add or change one, use `uv add <package>==<version>` and commit both files.
 
+On every push to `dev`/`main` (and every PR to `main`), GitHub Actions runs the same seed/build/docs steps and uploads `target/index.html`, `manifest.json` and `catalog.json` as the `dbt-docs` artifact.
+
+To publish the docs site on GitHub Pages (deploys from `main` only): repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
 ## How to find a term
 
 _To be completed._
