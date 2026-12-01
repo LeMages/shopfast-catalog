@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: dbt seed
+        run: dbt seed --profiles-dir .
+
+      - name: dbt build
+        run: dbt build --profiles-dir .
+
+      # Catalog checks (owner, description, PII tags) — enabled by Benjamin
+      # - name: Check catalog metadata
+      #   run: python scripts/check_catalog.py
+
+      - name: dbt docs generate
+        run: dbt docs generate --profiles-dir .
