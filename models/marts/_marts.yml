@@ -12,6 +12,9 @@ models:
     columns:
       - name: customer_id
         description: "Integer customer identifier from the customer source; duplicate IDs are retained because customer records are not deduplicated."
+        data_tests:
+          - unique
+          - not_null
       - name: first_name
         description: "Customer's given name copied from staging without normalization."
         tags: ['pii']
@@ -70,6 +73,9 @@ models:
     columns:
       - name: product_id
         description: "Integer identifier of the product from the products source."
+        data_tests:
+          - unique
+          - not_null
       - name: sku
         description: "Stock keeping unit copied from staging; the inconsistent source SKU is not corrected."
       - name: product_name
@@ -94,6 +100,9 @@ models:
     columns:
       - name: order_id
         description: "{{ doc('order') }} Exact duplicate source rows are collapsed before line items are joined."
+        data_tests:
+          - unique
+          - not_null
       - name: customer_id
         description: "Identifier of the customer who placed the order; source references to missing customers are retained."
       - name: order_date
@@ -124,6 +133,9 @@ models:
     columns:
       - name: payment_id
         description: "Integer identifier of the source payment."
+        data_tests:
+          - unique
+          - not_null
       - name: order_id
         description: "Identifier of the order associated with the payment."
       - name: customer_id
@@ -178,6 +190,9 @@ models:
     columns:
       - name: ticket_id
         description: "{{ doc('support_ticket') }}"
+        data_tests:
+          - unique
+          - not_null
       - name: customer_id
         description: "Identifier of the customer associated with the ticket; source values are retained."
       - name: created_at
