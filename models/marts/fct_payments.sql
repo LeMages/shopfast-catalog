@@ -1,3 +1,8 @@
+with orders as (
+    select distinct *
+    from {{ ref('stg_orders') }}
+)
+
 select
     p.payment_id,
     p.order_id,
@@ -11,5 +16,5 @@ select
     o.channel,
     o.status as order_status
 from {{ ref('stg_payments') }} as p
-left join {{ ref('stg_orders') }} as o
+left join orders as o
     on p.order_id = o.order_id

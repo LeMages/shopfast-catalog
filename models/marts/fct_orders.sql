@@ -1,4 +1,9 @@
-with order_items_agg as (
+with orders as (
+    select distinct *
+    from {{ ref('stg_orders') }}
+),
+
+order_items_agg as (
     select
         order_id,
         count(*) as item_count,
@@ -19,6 +24,6 @@ select
     coalesce(i.item_count, 0) as item_count,
     coalesce(i.total_quantity, 0) as total_quantity,
     coalesce(i.items_amount_eur, 0)::decimal(10, 2) as items_amount_eur
-from {{ ref('stg_orders') }} as o
+from orders as o
 left join order_items_agg as i
     on o.order_id = i.order_id

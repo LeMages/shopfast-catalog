@@ -1,4 +1,9 @@
-with order_stats as (
+with orders as (
+    select distinct *
+    from {{ ref('stg_orders') }}
+),
+
+order_stats as (
     select
         customer_id,
         count(*) as order_count,
@@ -13,7 +18,7 @@ with order_stats as (
                 else 0
             end
         ) as has_active_order
-    from {{ ref('stg_orders') }}
+    from orders
     group by customer_id
 )
 
