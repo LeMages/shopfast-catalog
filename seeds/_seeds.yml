@@ -1,0 +1,254 @@
+version: 2
+
+seeds:
+  - name: customers
+    description: "Raw customer records from the customers CSV, one row per source customer record. Contains duplicate customer IDs and email addresses, inconsistent country and loyalty tier values, and mixed date formats; no source defects are repaired in this seed."
+    config:
+      column_types:
+        customer_id: integer
+        first_name: varchar
+        last_name: varchar
+        email: varchar
+        phone: varchar
+        birth_date: varchar
+        address: varchar
+        city: varchar
+        postal_code: varchar
+        country: varchar
+        signup_date: varchar
+        marketing_consent: varchar
+        loyalty_tier: varchar
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: customer
+      tier: 2
+    columns:
+      - name: customer_id
+        description: "Integer source identifier for the customer; duplicate values exist, so this identifier is not unique in the seed."
+      - name: first_name
+        description: "Customer's given name as source free text."
+        tags: ['pii']
+        meta: { pii_category: name }
+      - name: last_name
+        description: "Customer's family name as source free text."
+        tags: ['pii']
+        meta: { pii_category: name }
+      - name: email
+        description: "Customer email address as source text; duplicate email values exist."
+        tags: ['pii']
+        meta: { pii_category: email }
+      - name: phone
+        description: "Customer phone number in its source text format, without normalization."
+        tags: ['pii']
+        meta: { pii_category: phone }
+      - name: birth_date
+        description: "Customer birth date stored as text in mixed formats, including YYYY-MM-DD and hyphen- or slash-separated numeric dates."
+        tags: ['pii']
+        meta: { pii_category: birth_date }
+      - name: address
+        description: "Customer street address as source free text."
+        tags: ['pii']
+        meta: { pii_category: address }
+      - name: city
+        description: "Customer city as source free text."
+        tags: ['pii']
+        meta: { pii_category: address }
+      - name: postal_code
+        description: "Customer postal code stored as text to preserve leading zeros."
+        tags: ['pii']
+        meta: { pii_category: address }
+      - name: country
+        description: "Customer country as source text; values mix ISO-2 and ISO-3 codes, country names, casing, whitespace, and blanks, including FR, fr, and FRA."
+      - name: signup_date
+        description: "Customer signup date stored as text in mixed ISO and hyphen- or slash-separated numeric formats; malformed values are present."
+      - name: marketing_consent
+        description: "Customer marketing consent flag stored as the source text true or false."
+      - name: loyalty_tier
+        description: "Customer loyalty tier as source text; casing, trailing whitespace, and spelling are inconsistent, including the Platinium variant."
+
+  - name: orders
+    description: "Raw orders from the orders CSV, one row per source order record. Source defects include 7 repeated order IDs, inconsistent statuses, 11 missing order dates, five future order dates, 4 zero and 2 negative total amounts, and 14 references to customers absent from the customers seed; 297 pending orders have no payment. All records are retained without deduplication."
+    config:
+      column_types:
+        order_id: integer
+        customer_id: integer
+        order_date: date
+        status: varchar
+        channel: varchar
+        shipping_country: varchar
+        total_amount_eur: decimal(10,2)
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: sales
+      tier: 1
+    columns:
+      - name: order_id
+        description: "Integer source identifier for the order; 7 values repeat, so this identifier is not unique."
+      - name: customer_id
+        description: "Integer identifier of the customer who placed the order; 14 orders reference an ID absent from the customers seed."
+      - name: order_date
+        description: "Calendar date of the order in YYYY-MM-DD format; 11 values are missing and five dates are after 2026-12-01, up to 2027-03-13."
+      - name: status
+        description: "Order lifecycle status as source text; pending, shipped, delivered, cancelled, and returned occur alongside casing and whitespace variants and the canceled spelling."
+      - name: channel
+        description: "Sales channel as lowercase source text: web, mobile_app, or marketplace."
+      - name: shipping_country
+        description: "Order destination country as an uppercase ISO-2 code: FR, BE, DE, or ES."
+      - name: total_amount_eur
+        description: "Total order amount in euros, stored as decimal(10,2); 4 values are zero and 2 are negative, all retained."
+
+  - name: order_items
+    description: "Raw order line items from the order_items CSV, one row per product within an order. Four rows reference products absent from the products seed."
+    config:
+      column_types:
+        order_item_id: integer
+        order_id: integer
+        product_id: integer
+        quantity: integer
+        unit_price_eur: decimal(10,2)
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: sales
+      tier: 2
+    columns:
+      - name: order_item_id
+        description: "Integer source identifier for the order line item."
+      - name: order_id
+        description: "Integer identifier of the order containing the line item."
+      - name: product_id
+        description: "Integer identifier of the ordered product; four line items reference an ID absent from the products seed."
+      - name: quantity
+        description: "Number of units of the product ordered, expressed as an integer item count; 2 values are zero and 6 are negative, all retained."
+      - name: unit_price_eur
+        description: "Price per unit of the ordered product in euros, stored as decimal(10,2)."
+
+  - name: payments
+    description: "Raw payments from the payments CSV, one row per paid order and at most one payment per order. A refunded status replaces the status of the original payment rather than creating a separate refund row; one canceled order has a captured payment."
+    config:
+      column_types:
+        payment_id: integer
+        order_id: integer
+        payment_date: date
+        method: varchar
+        amount: decimal(10,2)
+        currency: varchar
+        card_last4: varchar
+        status: varchar
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: finance
+      tier: 1
+    columns:
+      - name: payment_id
+        description: "Integer source identifier for the payment."
+      - name: order_id
+        description: "Integer identifier of the order paid by this payment."
+      - name: payment_date
+        description: "Calendar date of the payment in YYYY-MM-DD format."
+      - name: method
+        description: "Payment method as lowercase source text: card, paypal, bank_transfer, or apple_pay."
+      - name: amount
+        description: "Original payment amount in euros, stored as decimal(10,2); refunded payments retain their original amount."
+      - name: currency
+        description: "ISO 4217 currency code for the payment amount; all source rows use EUR."
+      - name: card_last4
+        description: "Source-provided last four digits of the payment card, stored as text when present; some values are blank."
+        tags: ['pii']
+        meta: { pii_category: financial }
+      - name: status
+        description: "Payment state as lowercase source text, captured or refunded; refunded denotes the original payment after reimbursement."
+
+  - name: products
+    description: "Raw product catalog records from the products CSV, one row per product. Categories have inconsistent casing and whitespace, one unit price is blank, one is negative, and one SKU is inconsistent."
+    config:
+      column_types:
+        product_id: integer
+        sku: varchar
+        product_name: varchar
+        category: varchar
+        unit_price_eur: decimal(10,2)
+        supplier: varchar
+        is_active: varchar
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: product
+      tier: 3
+    columns:
+      - name: product_id
+        description: "Integer source identifier for the product."
+      - name: sku
+        description: "Stock keeping unit as source text; the SKU for product_id 501 is inconsistent."
+      - name: product_name
+        description: "Display name of the product as source free text."
+      - name: category
+        description: "Product category as source text with inconsistent casing and surrounding whitespace."
+      - name: unit_price_eur
+        description: "Catalog price per product unit in euros, stored as decimal(10,2); product 506 has a blank price and product 533 has a negative price."
+      - name: supplier
+        description: "Name of the product supplier as source free text."
+      - name: is_active
+        description: "Raw product availability flag stored as the single-character text Y for active or N for inactive."
+
+  - name: support_tickets
+    description: "Raw customer support tickets from the support_tickets CSV, one row per ticket. Free-text fields can contain personal data, including email addresses, phone numbers, IBANs, card numbers, and birth dates."
+    config:
+      column_types:
+        ticket_id: integer
+        customer_id: integer
+        created_at: timestamp
+        channel: varchar
+        subject: varchar
+        message: varchar
+        agent_notes: varchar
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: support
+      tier: 2
+    columns:
+      - name: ticket_id
+        description: "Integer source identifier for the support ticket."
+      - name: customer_id
+        description: "Integer identifier of the customer associated with the support ticket."
+      - name: created_at
+        description: "Ticket creation timestamp with minute precision, sourced in YYYY-MM-DDThh:mm format without a time zone."
+      - name: channel
+        description: "Support contact channel as lowercase source text: chat, phone, or email."
+      - name: subject
+        description: "Short source-provided subject summarizing the support request."
+      - name: message
+        description: "Customer support request as free text; it can contain email addresses, phone numbers, IBANs, card numbers, or birth dates."
+        tags: ['pii']
+        meta: { pii_category: free_text }
+      - name: agent_notes
+        description: "Support agent's internal notes as free text; they can contain the same kinds of personal data as the customer message."
+        tags: ['pii']
+        meta: { pii_category: free_text }
+
+  - name: marketing_campaign_export
+    description: "Raw marketing campaign export from the marketing_campaign_export CSV, one row per customer targeted by the campaign."
+    config:
+      column_types:
+        customer_id: integer
+        email: varchar
+        first_name: varchar
+        loyalty_tier: varchar
+        campaign: varchar
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: marketing
+      tier: 3
+    columns:
+      - name: customer_id
+        description: "Integer identifier of the customer targeted by the campaign."
+      - name: email
+        description: "Email address used to target the customer, stored as source text."
+        tags: ['pii']
+        meta: { pii_category: email }
+      - name: first_name
+        description: "Targeted customer's given name as source free text."
+        tags: ['pii']
+        meta: { pii_category: name }
+      - name: loyalty_tier
+        description: "Targeted customer's loyalty tier as lowercase source text: bronze, silver, gold, or platinum."
+      - name: campaign
+        description: "Campaign identifier as source text; this export contains spring_2026."

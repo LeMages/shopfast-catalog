@@ -1,0 +1,7 @@
+zifazo:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: zifazo.duckdb
+      threads: 4
