@@ -29,6 +29,13 @@ Tier per model:
 
 | Model | Domain | Tier |
 |---|---|---|
+| `orders` (seed) | sales | 1 |
+| `payments` (seed) | finance | 1 |
+| `customers` (seed) | customer | 2 |
+| `order_items` (seed) | sales | 2 |
+| `support_tickets` (seed) | support | 2 |
+| `products` (seed) | product | 3 |
+| `marketing_campaign_export` (seed) | marketing | 3 |
 | `stg_orders` | sales | 1 |
 | `stg_payments` | finance | 1 |
 | `fct_orders` | sales | 1 |
