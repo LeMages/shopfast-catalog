@@ -1,0 +1,10 @@
+[project]
+name = "shopfast-catalog"
+version = "0.1.0"
+description = "EFREI Assignment - Shopfast Catalog"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "dbt-core==1.12.7",
+    "dbt-duckdb==1.11.1",
+]
