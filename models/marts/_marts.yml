@@ -2,6 +2,7 @@ version: 2
 
 models:
   - name: dim_customers
+    description: "Customer records enriched with order history and a reproducible activity flag. Source customer rows are retained, including duplicate customer IDs; order metrics are aggregated from distinct order records by customer ID."
     config:
       materialized: table
     meta:
@@ -10,23 +11,56 @@ models:
       tier: 2
     columns:
       - name: customer_id
+        description: "Integer customer identifier from the customer source; duplicate IDs are retained because customer records are not deduplicated."
       - name: first_name
+        description: "Customer's given name copied from staging without normalization."
+        tags: ['pii']
+        meta: { pii_category: name }
       - name: last_name
+        description: "Customer's family name copied from staging without normalization."
+        tags: ['pii']
+        meta: { pii_category: name }
       - name: email
+        description: "Customer email address copied from staging; duplicate values are retained."
+        tags: ['pii']
+        meta: { pii_category: email }
       - name: phone
+        description: "Customer phone number copied from staging in its source format."
+        tags: ['pii']
+        meta: { pii_category: phone }
       - name: birth_date
+        description: "Customer birth date parsed to DATE from supported source formats; values that cannot be parsed remain NULL."
+        tags: ['pii']
+        meta: { pii_category: birth_date }
       - name: address
+        description: "Customer street address copied from staging without normalization."
+        tags: ['pii']
+        meta: { pii_category: address }
       - name: city
+        description: "Customer city copied from staging without normalization."
+        tags: ['pii']
+        meta: { pii_category: address }
       - name: postal_code
+        description: "Customer postal code copied as text, preserving leading zeros."
+        tags: ['pii']
+        meta: { pii_category: address }
       - name: country
+        description: "Customer country code normalized to a recognized ISO-2 code where possible; blank values become NULL and other values remain trimmed and uppercased."
       - name: signup_date
+        description: "Customer signup date parsed to DATE from supported source formats; malformed or unsupported values become NULL."
       - name: marketing_consent
+        description: "{{ doc('marketing_consent') }}"
       - name: loyalty_tier
+        description: "{{ doc('loyalty_tier') }}"
       - name: order_count
+        description: "Count of distinct staged order records for this customer ID, including all order statuses; duplicate source rows are collapsed before counting."
       - name: last_order_date
+        description: "Latest non-NULL order date for this customer ID across all order statuses; NULL when no dated order exists."
       - name: is_active_customer
+        description: "{{ doc('active_customer') }}"
 
   - name: dim_products
+    description: "Product dimension with one row per product from the cleaned product catalog."
     config:
       materialized: table
     meta:
@@ -35,14 +69,22 @@ models:
       tier: 3
     columns:
       - name: product_id
+        description: "Integer identifier of the product from the products source."
       - name: sku
+        description: "Stock keeping unit copied from staging; the inconsistent source SKU is not corrected."
       - name: product_name
+        description: "Product display name copied from staging."
       - name: category
+        description: "Product category trimmed and lowercased in staging."
       - name: unit_price_eur
+        description: "Catalog price per product unit in euros, cast to decimal(10,2); blank values become NULL and negative values are retained."
       - name: supplier
+        description: "Product supplier name copied from staging."
       - name: is_active
+        description: "Boolean product activity flag converted from source Y/N values; unrecognized or missing values become NULL."
 
   - name: fct_orders
+    description: "Order fact table with one row per distinct order record and aggregated line-item measures. Exact duplicate source order rows are removed before line items are joined; unmatched orders remain."
     config:
       materialized: table
     meta:
@@ -51,17 +93,28 @@ models:
       tier: 1
     columns:
       - name: order_id
+        description: "{{ doc('order') }} Exact duplicate source rows are collapsed before line items are joined."
       - name: customer_id
+        description: "Identifier of the customer who placed the order; source references to missing customers are retained."
       - name: order_date
+        description: "Calendar date of the order; missing and future source dates are retained."
       - name: status
+        description: "{{ doc('order_status') }}"
       - name: channel
+        description: "Sales channel recorded for the order, such as web, mobile_app, or marketplace."
       - name: shipping_country
+        description: "Destination country code for the order, trimmed and uppercased in staging."
       - name: total_amount_eur
+        description: "{{ doc('average_order_value') }} Source-reported order total in euros, cast to decimal(10,2); zero and negative values are retained and are not recalculated from line items."
       - name: item_count
+        description: "Number of staged line-item rows joined to the order; zero when no line items match."
       - name: total_quantity
+        description: "Sum of line-item quantities for the order; zero when no line items match, and zero or negative source quantities are retained."
       - name: items_amount_eur
+        description: "Sum of quantity multiplied by unit price across the order's line items, in euros; zero when no line items match."
 
   - name: fct_payments
+    description: "Payment fact table enriched with customer and order attributes from matching orders. Each refunded record remains the original payment with its updated status, not a separate refund transaction."
     config:
       materialized: table
     meta:
@@ -70,18 +123,32 @@ models:
       tier: 1
     columns:
       - name: payment_id
+        description: "Integer identifier of the source payment."
       - name: order_id
+        description: "Identifier of the order associated with the payment."
       - name: customer_id
+        description: "Customer identifier from the matched order; NULL when the payment has no matching order."
       - name: payment_date
+        description: "Calendar date on which the payment was recorded."
       - name: method
+        description: "Payment method copied from the payment source."
       - name: amount_eur
+        description: "Original payment amount in euros, cast to decimal(10,2); refunded payments retain the original amount."
       - name: currency
+        description: "ISO 4217 currency code from the payment source; the source records use EUR."
       - name: card_last4
+        description: "Last four payment-card digits provided by the source; blank values are not filled."
+        tags: ['pii']
+        meta: { pii_category: financial }
       - name: status
+        description: "Normalized payment status: captured or refunded; refunded identifies the updated state of the original payment."
       - name: channel
+        description: "Sales channel from the matched order; NULL when the payment has no matching order."
       - name: order_status
+        description: "Normalized status of the matched order; NULL when the payment has no matching order."
 
   - name: fct_revenue
+    description: "Daily revenue aggregates by payment date and sales channel. Gross revenue includes all original payments, refunds include refunded payments, and net revenue is gross revenue minus refunds."
     config:
       materialized: table
     meta:
@@ -90,12 +157,18 @@ models:
       tier: 1
     columns:
       - name: payment_date
+        description: "Calendar date on which the payments were recorded; revenue is grouped by this date."
       - name: channel
+        description: "Sales channel associated with the payments; revenue is grouped by this channel."
       - name: gross_revenue
+        description: "{{ doc('gross_revenue') }}"
       - name: refunds
+        description: "{{ doc('refund') }}"
       - name: net_revenue
+        description: "{{ doc('net_revenue') }}"
 
   - name: fct_support_tickets
+    description: "Support ticket fact table with one row per source ticket. Text fields are copied without masking, so personal data in free text remains present."
     config:
       materialized: table
     meta:
@@ -104,9 +177,20 @@ models:
       tier: 2
     columns:
       - name: ticket_id
+        description: "{{ doc('support_ticket') }}"
       - name: customer_id
+        description: "Identifier of the customer associated with the ticket; source values are retained."
       - name: created_at
+        description: "Timestamp when the ticket was created, cast from the source timestamp without a time zone."
       - name: channel
+        description: "Support contact channel copied from the source, such as chat, phone, or email."
       - name: subject
+        description: "Source-provided ticket subject copied as text without cleaning."
       - name: message
+        description: "Customer's support request copied as free text without masking; it may contain personal or financial information."
+        tags: ['pii']
+        meta: { pii_category: free_text }
       - name: agent_notes
+        description: "Support agent's internal notes copied as free text without masking; personal data present in the source remains."
+        tags: ['pii']
+        meta: { pii_category: free_text }
