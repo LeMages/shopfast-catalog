@@ -2,6 +2,7 @@ version: 2
 
 models:
   - name: stg_orders
+    description: "Cleaned orders at one row per source order record. Casts identifiers, dates, and amounts; normalizes status casing and whitespace; maps canceled to cancelled; and trims and uppercases shipping_country. Source date defects, the 7 repeated order IDs, 4 zero and 2 negative total amounts, and missing customer references are retained without deduplication."
     config:
       materialized: view
     meta:
@@ -10,14 +11,22 @@ models:
       tier: 1
     columns:
       - name: order_id
+        description: "Order identifier from the orders seed, cast to INTEGER without other transformation; 7 source values repeat and are retained, so it is not unique."
       - name: customer_id
+        description: "Identifier of the ordering customer, cast to INTEGER; references to customers absent from the source are retained."
       - name: order_date
+        description: "Calendar order date cast to DATE; blank source values remain NULL and future dates are not filtered or repaired."
       - name: status
+        description: "Order status trimmed and lowercased, with canceled mapped to cancelled; observed results are pending, shipped, delivered, cancelled, and returned."
       - name: channel
+        description: "Sales channel from the source, cast to VARCHAR without other transformation."
       - name: shipping_country
+        description: "Order destination country code trimmed and uppercased; no code mapping or validation is applied."
       - name: total_amount_eur
+        description: "Total order amount in euros from the source, cast to decimal(10,2); 4 source values are zero and 2 are negative, all retained."
 
   - name: stg_order_items
+    description: "Type-cast order line items at one row per source line item. No value cleaning or deduplication is applied, and the four references to products absent from the products seed plus 2 zero and 6 negative quantity values are retained."
     config:
       materialized: view
     meta:
@@ -26,12 +35,18 @@ models:
       tier: 2
     columns:
       - name: order_item_id
+        description: "Order line item identifier from the source, cast to INTEGER."
       - name: order_id
+        description: "Identifier of the order containing the line item, cast to INTEGER without other transformation."
       - name: product_id
+        description: "Identifier of the ordered product, cast to INTEGER; references to products absent from the source are retained."
       - name: quantity
+        description: "Number of product units ordered, cast to INTEGER without changing the source item count; 2 source values are zero and 6 are negative, all retained."
       - name: unit_price_eur
+        description: "Price per ordered product unit in euros, cast to decimal(10,2)."
 
   - name: stg_payments
+    description: "Cleaned payments at one row per source payment. Casts source types, renames amount to amount_eur, and trims and lowercases status; refunded rows remain original payments rather than separate refund transactions."
     config:
       materialized: view
     meta:
@@ -40,13 +55,21 @@ models:
       tier: 1
     columns:
       - name: payment_id
+        description: "Payment identifier from the payments seed, cast to INTEGER."
       - name: order_id
+        description: "Identifier of the paid order, cast to INTEGER without other transformation."
       - name: payment_date
+        description: "Calendar payment date from the source, cast to DATE."
       - name: method
+        description: "Payment method from the source, cast to VARCHAR without normalization."
       - name: amount_eur
+        description: "Original payment amount in euros, renamed from source amount and cast to decimal(10,2); refunded payments retain this amount."
       - name: currency
+        description: "ISO 4217 payment currency code, cast to VARCHAR without other transformation; all source rows use EUR."
       - name: card_last4
+        description: "Source-provided last four card digits, cast to VARCHAR without filling or otherwise changing blank values."
       - name: status
+        description: "Payment status trimmed and lowercased; captured or refunded, where refunded is the updated state of the original payment."
 
   - name: stg_products
     config:
