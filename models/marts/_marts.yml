@@ -179,6 +179,15 @@ models:
       - name: net_revenue
         description: "{{ doc('net_revenue') }}"
 
+  - name: fct_demo_undoc
+    description: "Demo model that exposes fct_orders unchanged, used to illustrate the catalog governance check."
+    config:
+      materialized: table
+    meta:
+      owner: "Loïc (@LeMages)"
+      domain: sales
+      tier: 3
+
   - name: fct_support_tickets
     description: "Support ticket fact table with one row per source ticket. Text fields are copied without masking, so personal data in free text remains present."
     config:
